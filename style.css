@@ -30,7 +30,7 @@ h1 em { font-family:Georgia, 'Times New Roman', serif; font-weight:400; font-sty
 .scene-label { position:absolute; right:7%; top:24%; display:flex; align-items:center; gap:12px; color:var(--muted); writing-mode:vertical-rl; }
 .label-line { display:block; height:52px; width:1px; background:var(--accent); }
 .bottom-bar { border-top:1px solid var(--line); min-height:110px; }
-.interaction-hint { display:flex; align-items:center; gap:18px; line-height:1.9; }
+.interaction-hint { display:flex; align-items:center; gap:18px; line-height:1.9; padding:0; border:0; background:transparent; color:inherit; text-align:left; cursor:pointer; }
 .interaction-hint strong { font-weight:400;color:var(--muted); }
 .hint-symbol { font-size:29px; font-weight:400; color:var(--accent); border:1px solid var(--line); width:52px; height:52px; display:grid;place-items:center; border-radius:50%; }
 .center-info { color:var(--muted); }

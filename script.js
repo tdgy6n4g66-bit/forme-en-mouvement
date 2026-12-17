@@ -2,6 +2,8 @@ import * as THREE from 'three';
 
 // Scène légère, sans textures ni modèles externes.
 const container = document.querySelector('#scene');
+const experience = document.querySelector('#experience');
+const scatterTrigger = document.querySelector('#scatter-trigger');
 const toggle = document.querySelector('#motion-toggle');
 const toggleText = document.querySelector('#motion-text');
 const failMessage = document.querySelector('#unsupported');
@@ -27,31 +29,52 @@ if (renderer) {
   const sculpture = new THREE.Group();
   scene.add(sculpture);
 
-  // Matériaux monotones + un accent chaud pour souligner la composition.
   const black = new THREE.MeshStandardMaterial({ color:0x191919, metalness:.13, roughness:.49 });
-  const charcoal = new THREE.MeshStandardMaterial({ color:0x30302e, metalness:.18, roughness:.4, flatShading:true });
-  const orange = new THREE.MeshStandardMaterial({ color:0xe36b3b, metalness:.16, roughness:.36, flatShading:true });
+  const charcoal = new THREE.MeshStandardMaterial({ color:0x45443f, metalness:.12, roughness:.52 });
+  const orange = new THREE.MeshStandardMaterial({ color:0xe36b3b, metalness:.12, roughness:.42 });
   const offWhite = new THREE.MeshStandardMaterial({ color:0xc5c1b8, roughness:.8 });
-  const components = [];
-  function add(geometry, material, pos, rot=[0,0,0]) {
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(...pos);
-    mesh.rotation.set(...rot);
-    sculpture.add(mesh);
-    components.push(mesh);
-    return mesh;
+  const beadGeometry = new THREE.SphereGeometry(1,16,12);
+  const beads = [];
+  const palette = [black, black, black, charcoal, orange, offWhite];
+  const scatterVectors = [];
+
+  function addBead(position, radius, index) {
+    const material = palette[(index * 7 + Math.floor(index / 5)) % palette.length];
+    const bead = new THREE.Mesh(beadGeometry, material);
+    bead.position.set(...position);
+    bead.scale.setScalar(radius);
+    sculpture.add(bead);
+    beads.push({ bead, home: new THREE.Vector3(...position) });
+
+    const angle = index * 2.399963;
+    const direction = new THREE.Vector3(
+      Math.cos(angle) * (1 + (index % 3) * .18),
+      Math.sin(angle * .73) * .8,
+      Math.sin(angle) * (1 + (index % 4) * .12)
+    ).normalize();
+    scatterVectors.push(direction.multiplyScalar(1.2 + (index % 5) * .28));
   }
 
-  // Assemblage sculptural : anneaux inclinés, bloc, polyèdres et tiges.
-  const ringA = add(new THREE.TorusGeometry(1.64,.115,12,80), black, [.2,.05,0], [.38,.58,.24]);
-  const ringB = add(new THREE.TorusGeometry(2.16,.034,8,96), charcoal, [.10,.06,-.32], [.98,-.46,.12]);
-  const solid = add(new THREE.IcosahedronGeometry(.95,0), orange, [.62,.27,.68], [.5,.14,.32]);
-  const block = add(new THREE.BoxGeometry(.78,1.72,.78), black, [-1.36,-.52,.42], [.42,-.5,.48]);
-  const orb = add(new THREE.SphereGeometry(.46,24,16), black, [1.51,-1.18,.77]);
-  const pearl = add(new THREE.SphereGeometry(.19,16,12), offWhite, [-.33,1.64,.95]);
-  const prism = add(new THREE.CylinderGeometry(.12,.12,2.8,12), black, [1.78,.62,-.5], [0,0,-.62]);
-  const small = add(new THREE.TetrahedronGeometry(.47,0), charcoal, [-1.6,1.18,-.49], [.3,.45,-.2]);
-  const rod = add(new THREE.CylinderGeometry(.045,.045,3.5,10), orange, [-.23,-.84,-1.13], [.1,0,.85]);
+  // Des perles de tailles variées dessinent une double spirale aérienne.
+  const beadCount = 46;
+  for (let i = 0; i < beadCount; i++) {
+    const t = i / beadCount * Math.PI * 2;
+    const phase = i % 2 ? Math.PI : 0;
+    const x = Math.cos(t + phase) * (1.05 + .16 * Math.sin(t * 2));
+    const y = Math.sin(t) * 1.9;
+    const z = Math.sin(t + phase) * .62;
+    const radius = .085 + .075 * (.5 + .5 * Math.sin(i * 2.17));
+    addBead([x, y, z], radius, i);
+  }
+  for (let i = 0; i < 10; i++) {
+    const t = i / 10 * Math.PI * 2;
+    const radius = i % 3 === 0 ? .22 : .13;
+    addBead([
+      Math.cos(t) * .42,
+      Math.sin(t) * .68,
+      .35 + Math.sin(t * 2) * .2
+    ], radius, beadCount + i);
+  }
 
   // Éclairage doux, lisible, sans ombres coûteuses en calcul.
   scene.add(new THREE.HemisphereLight(0xffffff,0x8f887d,2.35));
@@ -63,6 +86,15 @@ if (renderer) {
   // Interaction souris/tactile, interpolée pour éviter les à-coups.
   const pointer = { x:0, y:0 };
   const current = { x:0, y:0 };
+  let elapsed = 0;
+  let burstStartedAt = -Infinity;
+  function disperse() {
+    burstStartedAt = elapsed;
+  }
+  scatterTrigger.addEventListener('click', disperse);
+  experience.addEventListener('click', (event) => {
+    if (!event.target.closest('button, a')) disperse();
+  });
   function move(event) {
     pointer.x = (event.clientX / window.innerWidth - .5) * 2;
     pointer.y = (event.clientY / window.innerHeight - .5) * 2;
@@ -83,14 +115,13 @@ if (renderer) {
     camera.lookAt(width > 900 ? .65 : 0, width <= 600 ? -.7 : 0, 0);
     camera.updateProjectionMatrix();
     sculpture.position.x = width > 900 ? 2.5 : width > 600 ? 1.0 : .2;
-    sculpture.position.y = width > 900 ? -.05 : width > 600 ? -1.1 : -1.45;
+    sculpture.position.y = width > 900 ? -.05 : width > 600 ? -1.7 : -2.2;
     sculpture.scale.setScalar(width > 900 ? 1 : width > 600 ? .9 : .86);
   }
   window.addEventListener('resize', resize, { passive:true });
   resize();
 
   let paused = reducedMotion.matches;
-  let elapsed = 0;
   const clock = new THREE.Clock();
   function syncButton() {
     toggle.setAttribute('aria-pressed',String(paused));
@@ -113,15 +144,15 @@ if (renderer) {
     sculpture.rotation.y += ((current.x*.24 + Math.sin(elapsed*.21)*.12) - sculpture.rotation.y)*.035;
     sculpture.rotation.x += ((-current.y*.17 + Math.sin(elapsed*.17)*.07) - sculpture.rotation.x)*.035;
     if (!paused) {
-      ringA.rotation.z += dt*.075;
-      ringB.rotation.z -= dt*.065;
-      solid.rotation.y += dt*.2;
-      solid.rotation.x += dt*.06;
-      block.rotation.y += dt*.045;
-      small.rotation.y -= dt*.16;
-      orb.position.y = -1.18 + Math.sin(elapsed*.55)*.13;
-      pearl.position.y = 1.64 + Math.sin(elapsed*.66)*.12;
-      rod.rotation.z = .85 + Math.sin(elapsed*.39)*.12;
+      const burstAge = elapsed - burstStartedAt;
+      const burst = burstAge < .32
+        ? Math.sin(Math.max(0, burstAge) / .32 * Math.PI / 2)
+        : Math.max(0, 1 - (burstAge - .32) / 2.25) ** 2;
+      beads.forEach(({ bead, home }, index) => {
+        bead.position.copy(home).addScaledVector(scatterVectors[index], burst);
+        bead.rotation.x += dt * (index % 2 ? 1 : -1) * burst * 1.7;
+        bead.rotation.y += dt * (index % 3 ? 1 : -1) * burst * 1.3;
+      });
     }
     renderer.render(scene,camera);
   }
