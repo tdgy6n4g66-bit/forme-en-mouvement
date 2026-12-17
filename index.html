@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f3ee" />
+  <meta name="description" content="Formes en mouvement, une sculpture géométrique interactive." />
+  <title>Formes en mouvement · Étude 001</title>
+  <link rel="stylesheet" href="./style.css" />
+  <!-- Import ES natif : version bloquée pour préserver le rendu dans le temps. -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }
+  </script>
+  <script type="module" src="./script.js"></script>
+</head>
+<body>
+  <main class="experience" id="experience">
+    <div class="canvas-wrap" id="scene" aria-hidden="true"></div>
+    <div class="grainless-grid" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="wordmark" href="#experience" aria-label="Formes en mouvement, accueil"><span class="wordmark-icon">✳</span> ATELIER / 001</a>
+      <span class="topbar-center">EXPÉRIENCE INTERACTIVE</span>
+      <span class="edition">ÉTUDE DE FORMES <span class="edition-dot"></span> 2026</span>
+    </header>
+
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="serial">01 / 03</span> &nbsp; EXPLORATION SPATIALE</p>
+        <h1 id="title">Formes <em>en</em><br />mouvement<span class="period">.</span></h1>
+        <p class="intro">Une étude de l’équilibre, du rythme et de l’espace. La matière prend vie au gré de vos gestes.</p>
+      </div>
+      <div class="scene-label" aria-hidden="true"><span class="label-line"></span> OBJET CINÉTIQUE Nº 01</div>
+    </section>
+
+    <footer class="bottom-bar">
+      <div class="interaction-hint"><span class="hint-symbol">↗</span><span>BOUGEZ VOTRE SOURIS<br /><strong>OU FAITES GLISSER VOTRE DOIGT</strong></span></div>
+      <div class="center-info">FORME &nbsp;·&nbsp; ESPACE &nbsp;·&nbsp; TEMPS</div>
+      <button class="motion-button" id="motion-toggle" type="button" aria-pressed="false"><span class="button-led"></span><span id="motion-text">PAUSE DU MOUVEMENT</span><span class="button-arrow">↗</span></button>
+    </footer>
+    <p class="unsupported" id="unsupported" role="status" hidden>La 3D n’est pas disponible dans ce navigateur. Essayez un navigateur récent avec WebGL activé.</p>
+  </main>
+</body>
+</html>
